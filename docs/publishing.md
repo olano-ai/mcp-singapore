@@ -63,8 +63,14 @@ Configure the following trusted publisher on every published package:
 - Provider: GitHub Actions
 - GitHub organization or user: `olano-ai`
 - Repository: `mcp-singapore`
-- Workflow filename: `publish.yml`
+- Workflow filename: `release.yml`
 - Environment: `npm`
+
+The filename is `release.yml`, not `publish.yml`, even though `publish.yml` holds the `npm publish`
+step. `release.yml` calls `publish.yml` as a reusable workflow, and npm checks the workflow that
+started the run. A publisher registered as `publish.yml` never matches, so npm silently falls back
+to `NPM_TOKEN`; once that token expires the publish fails with
+`404 Not Found - PUT https://registry.npmjs.org/@olano%2f...`.
 
 The workflow requires `contents: read` and `id-token: write`. Public packages
 are explicitly published with `--access public --provenance`. The workflow uses
