@@ -33,7 +33,8 @@ export function registerLtaTools(server: McpServer): void {
     'lta_bus_arrivals',
     {
       title: 'Get live bus arrivals',
-      description: 'Get real-time bus arrival estimates for an LTA bus stop code.',
+      description:
+        'Get real-time bus arrival estimates for an LTA bus stop code. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({
         busStopCode: z.string().regex(/^\d{5}$/),
         serviceNumber: z
@@ -50,7 +51,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_list_bus_stops',
     {
       title: 'List Singapore bus stops',
-      description: 'List LTA bus stops in pages of 500 records.',
+      description: 'List LTA bus stops in pages of 500 records. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({ skip: z.number().int().min(0).multipleOf(500).default(0) }),
     },
     async ({ skip }) => request('BusStops', { $skip: skip }),
@@ -61,7 +62,7 @@ export function registerLtaTools(server: McpServer): void {
     {
       title: 'Get current traffic incidents',
       description:
-        'Get accidents, breakdowns, road blocks, diversions, and other current incidents.',
+        'Get accidents, breakdowns, road blocks, diversions, and other current incidents. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
     },
     async () => request('TrafficIncidents'),
@@ -72,7 +73,7 @@ export function registerLtaTools(server: McpServer): void {
     {
       title: 'Get live traffic camera images',
       description:
-        'Get LTA links and coordinates for current expressway and checkpoint traffic images.',
+        'Get LTA links and coordinates for current expressway and checkpoint traffic images. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
     },
     async () => request('Traffic-Imagesv2'),
@@ -82,7 +83,8 @@ export function registerLtaTools(server: McpServer): void {
     'lta_carpark_availability',
     {
       title: 'Get carpark availability',
-      description: 'Get current availability for participating HDB, LTA, and URA carparks.',
+      description:
+        'Get current availability for participating HDB, LTA, and URA carparks. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
     },
     async () => request('CarParkAvailabilityv2'),
@@ -92,7 +94,8 @@ export function registerLtaTools(server: McpServer): void {
     'lta_taxi_availability',
     {
       title: 'Get available taxi locations',
-      description: 'Get coordinates of taxis currently reported as available for hire.',
+      description:
+        'Get coordinates of taxis currently reported as available for hire. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
     },
     async () => request('Taxi-Availability'),
