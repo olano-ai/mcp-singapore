@@ -22,6 +22,11 @@ describe('aggregate Singapore MCP server', () => {
     const { tools } = await client.listTools();
 
     expect(tools.length).toBeGreaterThan(280);
+    const ltaTools = tools.filter((tool) => tool.name.startsWith('lta_'));
+    expect(ltaTools.length).toBe(6);
+    for (const tool of ltaTools) {
+      expect(tool.description).toContain('Requires LTA_DATAMALL_API_KEY');
+    }
     expect(tools.map((tool) => tool.name)).toEqual(
       expect.arrayContaining([
         'datagov_list_datasets',
