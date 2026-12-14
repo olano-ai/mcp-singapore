@@ -6,6 +6,8 @@ import {
   JsonHttpClient,
   jsonResult,
   readBoundedResponseText,
+  LOCAL_READ_ONLY,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 import { acraShardIds, datasetSpecs, singStatSpecs, type DatasetSpec } from './specs.js';
@@ -252,6 +254,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
     `${spec.prefix}_metadata`,
     {
       title: `${spec.title}: metadata`,
+      annotations: REMOTE_READ_ONLY,
       description: `Get official metadata and schema for ${spec.title}. Source: ${source}.`,
       inputSchema: z.object({}),
     },
@@ -263,6 +266,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
       `${spec.prefix}_search`,
       {
         title: 'Search raw HDB resale transactions',
+        annotations: REMOTE_READ_ONLY,
         description:
           'Retrieve official HDB resale rows using exact town, flat-type, month and street filters with deterministic sorting and pagination. For medians, quartiles, price ranges or latest-period aggregation, use hdb_resale_stats in the aggregate Singapore MCP.',
         inputSchema: z.object({
@@ -317,6 +321,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
       `${spec.prefix}_search`,
       {
         title: `Search ${spec.title}`,
+        annotations: REMOTE_READ_ONLY,
         description: `Search and page through ${spec.title}. Source: ${source}.`,
         inputSchema: z.object({
           query: z.string().trim().max(200).optional(),
@@ -332,6 +337,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
     `${spec.prefix}_profile`,
     {
       title: `Profile ${spec.title}`,
+      annotations: REMOTE_READ_ONLY,
       description: `Profile fields and numeric ranges from a bounded sample of ${spec.title}.`,
       inputSchema: z.object({ sampleSize: z.number().int().min(10).max(100).default(100) }),
     },
@@ -345,6 +351,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
     `${spec.prefix}_freshness`,
     {
       title: `Check ${spec.title} freshness`,
+      annotations: REMOTE_READ_ONLY,
       description: `Inspect official metadata and sample dates to flag stale or frozen data.`,
       inputSchema: z.object({}),
     },
@@ -368,6 +375,7 @@ function registerAcra(server: McpServer): void {
     'acra_list_shards',
     {
       title: 'List ACRA entity shards',
+      annotations: LOCAL_READ_ONLY,
       description: 'List the 27 official ACRA corporate-entity dataset shards on data.gov.sg.',
       inputSchema: z.object({}),
     },
@@ -383,6 +391,7 @@ function registerAcra(server: McpServer): void {
     'acra_search_entities',
     {
       title: 'Search ACRA corporate entities',
+      annotations: REMOTE_READ_ONLY,
       description: 'Search official ACRA corporate-entity shards by company name, UEN, or text.',
       inputSchema: searchSchema,
     },
@@ -406,6 +415,7 @@ function registerAcra(server: McpServer): void {
     'acra_get_entity',
     {
       title: 'Get ACRA entity by UEN',
+      annotations: REMOTE_READ_ONLY,
       description: 'Resolve a Singapore corporate entity from official ACRA shards using its UEN.',
       inputSchema: z.object({ uen: z.string().trim().min(8).max(20) }),
     },
@@ -430,6 +440,7 @@ function registerAcra(server: McpServer): void {
     'acra_profile_entities',
     {
       title: 'Profile an ACRA shard',
+      annotations: REMOTE_READ_ONLY,
       description: 'Profile a bounded sample from an official ACRA shard.',
       inputSchema: z.object({ shard: z.number().int().min(1).max(27).default(1) }),
     },
@@ -460,6 +471,7 @@ function registerSingStat(server: McpServer): void {
       `singstat_${spec.prefix}_latest`,
       {
         title: `${spec.title}: latest`,
+        annotations: REMOTE_READ_ONLY,
         description: `Get the latest observations from SingStat table ${spec.tableId}.`,
         inputSchema: z.object({ series: z.string().trim().max(120).optional() }),
       },
@@ -484,6 +496,7 @@ function registerSingStat(server: McpServer): void {
       `singstat_${spec.prefix}_history`,
       {
         title: `${spec.title}: history`,
+        annotations: REMOTE_READ_ONLY,
         description: `Get bounded historical observations from SingStat table ${spec.tableId}.`,
         inputSchema: z.object({
           series: z.string().trim().max(120).optional(),
@@ -517,6 +530,7 @@ export function registerCatalogTools(server: McpServer): void {
     'singapore_catalog_list',
     {
       title: 'List curated Singapore datasets',
+      annotations: LOCAL_READ_ONLY,
       description: 'List Olano curated data.gov.sg datasets and categories.',
       inputSchema: z.object({ category: z.string().trim().max(50).optional() }),
     },

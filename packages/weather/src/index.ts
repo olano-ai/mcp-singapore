@@ -1,5 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import { JsonHttpClient, getOptionalEnv, jsonResult, packageVersion } from '@olano/mcp-core';
+import {
+  JsonHttpClient,
+  getOptionalEnv,
+  jsonResult,
+  packageVersion,
+  REMOTE_READ_ONLY,
+} from '@olano/mcp-core';
 import * as z from 'zod/v4';
 
 const dateSchema = z
@@ -22,7 +28,12 @@ export function registerWeatherTools(server: McpServer): void {
   const register = (name: string, title: string, description: string, endpoint: string) =>
     server.registerTool(
       name,
-      { title, description, inputSchema: z.object({ date: dateSchema }) },
+      {
+        title,
+        description,
+        annotations: REMOTE_READ_ONLY,
+        inputSchema: z.object({ date: dateSchema }),
+      },
       async ({ date }) => jsonResult(await api.get(endpoint, { date })),
     );
 

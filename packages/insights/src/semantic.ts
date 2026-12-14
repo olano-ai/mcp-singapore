@@ -4,6 +4,7 @@ import {
   getOptionalEnv,
   JsonHttpClient,
   jsonResult,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 import {
@@ -1036,10 +1037,11 @@ function registerToolPair<T extends z.ZodObject<z.ZodRawShape>>(
   config: { title: string; description: string; inputSchema: T },
   handler: (input: z.output<T>) => Promise<ReturnType<typeof jsonResult>>,
 ): void {
-  server.registerTool(canonicalName, config as never, handler as never);
+  const options = { ...config, annotations: REMOTE_READ_ONLY };
+  server.registerTool(canonicalName, options as never, handler as never);
   server.registerTool(
     compatibilityName,
-    { ...config, title: `Compatibility: ${config.title}` } as never,
+    { ...options, title: `Compatibility: ${config.title}` } as never,
     handler as never,
   );
 }

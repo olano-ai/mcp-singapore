@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { jsonResult } from '@olano/mcp-core';
+import { jsonResult, LOCAL_READ_ONLY } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 import {
   capabilityCoverageRegistry,
@@ -31,6 +31,7 @@ function registerPromptTools(server: McpServer): void {
     'singapore_prompt_categories',
     {
       title: 'List Singapore MCP prompt categories',
+      annotations: LOCAL_READ_ONLY,
       description: 'List discoverable example-prompt categories and their example counts.',
       inputSchema: z.object({}),
     },
@@ -46,6 +47,7 @@ function registerPromptTools(server: McpServer): void {
     'singapore_prompt_examples',
     {
       title: 'Discover Singapore MCP prompt examples',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Find realistic user prompts by category, keyword or canonical tool name. This is discovery, not execution.',
       inputSchema: z.object({
@@ -73,6 +75,7 @@ function registerPromptTools(server: McpServer): void {
     'singapore_prompt_for_tool',
     {
       title: 'Get example prompts for an MCP tool',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Find user-facing query examples that demonstrate a canonical Singapore MCP tool.',
       inputSchema: z.object({
@@ -102,6 +105,7 @@ function registerPromptTools(server: McpServer): void {
     'singapore_ask',
     {
       title: 'Route a natural-language Singapore data question',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Deterministically recommend canonical tool calls for a question without arbitrary execution or an external language-model call.',
       inputSchema: askSchema,
@@ -112,6 +116,7 @@ function registerPromptTools(server: McpServer): void {
     'sg_ask',
     {
       title: 'Compatibility: route a Singapore data question',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Compatibility alias for singapore_ask. Returns recommendations; never executes arbitrary tools.',
       inputSchema: askSchema,
@@ -152,8 +157,9 @@ function registerSeriesTools(server: McpServer): void {
     'insights_visualize_series',
     {
       title: 'Visualise a labelled time series',
+      annotations: LOCAL_READ_ONLY,
       description:
-        'Create a sparkline, ASCII chart, statistics, point changes and chart-ready JSON from labelled observations.',
+        'Return a sparkline, ASCII chart, statistics, point changes and chart-ready JSON calculated locally from the supplied observations.',
       inputSchema: visualizeSchema,
     },
     visualizeHandler,
@@ -162,6 +168,7 @@ function registerSeriesTools(server: McpServer): void {
     'sg_visualize',
     {
       title: 'Compatibility: visualise a labelled time series',
+      annotations: LOCAL_READ_ONLY,
       description: 'Compatibility alias for the richer local Olano series visualiser.',
       inputSchema: visualizeSchema,
     },
@@ -178,6 +185,7 @@ function registerSeriesTools(server: McpServer): void {
     'insights_align_series',
     {
       title: 'Align two time series by calendar period',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Normalize common monthly, quarterly and annual period formats to the safest shared frequency and align overlapping observations.',
       inputSchema: alignSchema,
@@ -247,6 +255,7 @@ function registerSeriesTools(server: McpServer): void {
     'insights_compare_series',
     {
       title: 'Compare period-aligned time series',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Automatically align different calendar granularities, calculate differences, descriptive statistics and Pearson correlation.',
       inputSchema: compareSchema,
@@ -257,6 +266,7 @@ function registerSeriesTools(server: McpServer): void {
     'sg_cross_dataset',
     {
       title: 'Compatibility: compare aligned series',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Compatibility alias for explicit period-aware Olano comparison. Supply the official observations to compare.',
       inputSchema: compareSchema,
@@ -271,6 +281,7 @@ function registerCapabilityTools(server: McpServer): void {
     'singapore_capability_registry',
     {
       title: 'List Singapore MCP capability mappings',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Return the exhaustive machine-readable mapping for the 87 audited sg_* compatibility capabilities, including constraints and sources.',
       inputSchema: z.object({
@@ -302,6 +313,7 @@ function registerCapabilityTools(server: McpServer): void {
     'singapore_capability_check',
     {
       title: 'Check a Singapore MCP compatibility capability',
+      annotations: LOCAL_READ_ONLY,
       description: 'Resolve an exact sg_* compatibility name or canonical Olano tool mapping.',
       inputSchema: z.object({ tool: z.string().trim().min(1).max(100) }),
     },
@@ -327,6 +339,7 @@ function registerTransparentCompatibilityAliases(server: McpServer): void {
       capability.compatibility_tool,
       {
         title: `Compatibility route: ${capability.compatibility_tool}`,
+        annotations: LOCAL_READ_ONLY,
         description: `${capability.note} Canonical Olano tool: ${capability.olano_tool}.`,
         inputSchema,
       },

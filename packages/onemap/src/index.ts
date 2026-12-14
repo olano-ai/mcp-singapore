@@ -5,6 +5,7 @@ import {
   getOptionalEnv,
   jsonResult,
   packageVersion,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 
@@ -35,6 +36,7 @@ export function registerOneMapTools(server: McpServer): void {
     'onemap_search',
     {
       title: 'Search Singapore addresses',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Search OneMap for Singapore addresses, buildings, roads, postal codes, and POIs.',
       inputSchema: z.object({
@@ -56,6 +58,7 @@ export function registerOneMapTools(server: McpServer): void {
     'onemap_reverse_geocode',
     {
       title: 'Reverse geocode Singapore coordinates',
+      annotations: REMOTE_READ_ONLY,
       description: 'Resolve WGS84 latitude and longitude to nearby Singapore address information.',
       inputSchema: z.object({
         latitude: coordinate.min(1.1).max(1.6),
@@ -76,6 +79,7 @@ export function registerOneMapTools(server: McpServer): void {
     'onemap_route',
     {
       title: 'Plan a route in Singapore',
+      annotations: REMOTE_READ_ONLY,
       description: 'Calculate a OneMap route between two WGS84 coordinates.',
       inputSchema: z.object({
         startLatitude: coordinate.min(1.1).max(1.6),
