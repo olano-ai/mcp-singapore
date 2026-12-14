@@ -5,6 +5,7 @@ import {
   getOptionalEnv,
   jsonResult,
   packageVersion,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 
@@ -33,6 +34,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_bus_arrivals',
     {
       title: 'Get live bus arrivals',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Get real-time bus arrival estimates for an LTA bus stop code. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({
@@ -51,6 +53,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_list_bus_stops',
     {
       title: 'List Singapore bus stops',
+      annotations: REMOTE_READ_ONLY,
       description: 'List LTA bus stops in pages of 500 records. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({ skip: z.number().int().min(0).multipleOf(500).default(0) }),
     },
@@ -61,6 +64,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_traffic_incidents',
     {
       title: 'Get current traffic incidents',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Get accidents, breakdowns, road blocks, diversions, and other current incidents. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
@@ -72,6 +76,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_traffic_images',
     {
       title: 'Get live traffic camera images',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Get LTA links and coordinates for current expressway and checkpoint traffic images. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
@@ -83,6 +88,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_carpark_availability',
     {
       title: 'Get carpark availability',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Get current availability for participating HDB, LTA, and URA carparks. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),
@@ -94,6 +100,7 @@ export function registerLtaTools(server: McpServer): void {
     'lta_taxi_availability',
     {
       title: 'Get available taxi locations',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Get coordinates of taxis currently reported as available for hire. Requires LTA_DATAMALL_API_KEY.',
       inputSchema: z.object({}),

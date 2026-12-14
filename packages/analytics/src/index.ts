@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import { jsonResult } from '@olano/mcp-core';
+import { jsonResult, LOCAL_READ_ONLY } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 
 const seriesSchema = z.array(z.number().finite()).min(1).max(10_000);
@@ -47,6 +47,7 @@ export function registerAnalyticsTools(server: McpServer): void {
     'analytics_summarize_series',
     {
       title: 'Summarize a numeric series',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Calculate bounded descriptive statistics without sending data to a third party.',
       inputSchema: z.object({ values: seriesSchema }),
@@ -58,7 +59,9 @@ export function registerAnalyticsTools(server: McpServer): void {
     'analytics_visualize_series',
     {
       title: 'Visualize a numeric series',
-      description: 'Create a compact Unicode sparkline and descriptive statistics.',
+      annotations: LOCAL_READ_ONLY,
+      description:
+        'Return a Unicode sparkline and statistics calculated locally from the supplied values.',
       inputSchema: z.object({ values: seriesSchema }),
     },
     async ({ values }) => {
@@ -76,6 +79,7 @@ export function registerAnalyticsTools(server: McpServer): void {
     'analytics_compare_series',
     {
       title: 'Compare numeric series',
+      annotations: LOCAL_READ_ONLY,
       description: 'Compare statistics and mean change for two bounded series.',
       inputSchema: z.object({ left: seriesSchema, right: seriesSchema }),
     },
@@ -96,6 +100,7 @@ export function registerAnalyticsTools(server: McpServer): void {
     'analytics_correlate_series',
     {
       title: 'Correlate numeric series',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Calculate Pearson correlation over aligned values. Correlation does not imply causation.',
       inputSchema: z.object({ left: seriesSchema.min(2), right: seriesSchema.min(2) }),

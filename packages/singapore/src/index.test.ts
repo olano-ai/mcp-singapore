@@ -22,6 +22,33 @@ describe('aggregate Singapore MCP server', () => {
     const { tools } = await client.listTools();
 
     expect(tools.length).toBeGreaterThan(280);
+    for (const tool of tools) {
+      expect(tool.annotations, tool.name).toMatchObject({
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: expect.any(Boolean),
+      });
+    }
+    const byName = new Map(tools.map((tool) => [tool.name, tool.annotations]));
+    for (const name of [
+      'analytics_visualize_series',
+      'insights_visualize_series',
+      'sg_visualize',
+      'rail_nearest_stations',
+      'finance_mortgage_payment',
+      'singapore_tool_profiles',
+    ]) {
+      expect(byName.get(name)?.openWorldHint, name).toBe(false);
+    }
+    for (const name of [
+      'rail_nearest_stations_to_address',
+      'finance_mortgage_rates_latest',
+      'lta_traffic_images',
+      'hdb_resale_stats',
+      'sg_hdb_resale_stats',
+    ]) {
+      expect(byName.get(name)?.openWorldHint, name).toBe(true);
+    }
     const ltaTools = tools.filter((tool) => tool.name.startsWith('lta_'));
     expect(ltaTools.length).toBe(6);
     for (const tool of ltaTools) {
@@ -77,6 +104,7 @@ describe('aggregate Singapore MCP server', () => {
       expect(names).toContain(included);
       expect(names).not.toContain(excluded);
       expect(names).toContain('singapore_tool_profiles');
+      expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
       expect(names.every((name) => toolMatchesSingaporeProfile(name, profile))).toBe(true);
       expect(tools.length).toBeLessThan(100);
       await expect(client.callTool({ name: excluded, arguments: {} })).rejects.toThrow(
@@ -156,6 +184,26 @@ describe('aggregate Singapore MCP server', () => {
     expect(mortgage.structuredContent).toMatchObject({ principal: 500_000 });
     expect(analytics.structuredContent).toMatchObject({ pearson_r: 1 });
 
+    await client.close();
+    await server.close();
+  });
+
+  it('returns charts from the supplied values without contacting a provider', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    vi.stubGlobal('fetch', fetch);
+    const { client, server } = await connect();
+    const values = [10, 20, 30];
+    const observations = values.map((value, i) => ({ period: String(2020 + i), value }));
+    const analytics = await client.callTool({
+      name: 'analytics_visualize_series',
+      arguments: { values },
+    });
+    expect(analytics.structuredContent).toMatchObject({ sparkline: '▁▅█' });
+    for (const name of ['insights_visualize_series', 'sg_visualize']) {
+      const result = await client.callTool({ name, arguments: { observations } });
+      expect(result.structuredContent).toMatchObject({ sparkline: '▁▅█' });
+    }
+    expect(fetch).not.toHaveBeenCalled();
     await client.close();
     await server.close();
   });

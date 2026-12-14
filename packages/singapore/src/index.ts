@@ -5,6 +5,8 @@ import {
   getOptionalEnv,
   jsonResult,
   packageVersion,
+  LOCAL_READ_ONLY,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import { registerDataGovTools } from '@olano/mcp-datagov';
 import { registerLtaTools } from '@olano/mcp-lta';
@@ -102,6 +104,7 @@ export function createSingaporeServer(options: SingaporeServerOptions = {}): Mcp
     'singapore_cache_info',
     {
       title: 'Inspect cache configuration',
+      annotations: LOCAL_READ_ONLY,
       description: 'Show whether the optional persistent public-response cache is enabled.',
       inputSchema: z.object({}),
     },
@@ -120,6 +123,7 @@ export function createSingaporeServer(options: SingaporeServerOptions = {}): Mcp
     'singapore_location_brief',
     {
       title: 'Research a Singapore location',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Combine OneMap address results with the current two-hour Singapore weather forecast.',
       inputSchema: z.object({ query: z.string().trim().min(2).max(200) }),
@@ -162,6 +166,7 @@ export function createSingaporeServer(options: SingaporeServerOptions = {}): Mcp
     'singapore_company_brief',
     {
       title: 'Research a Singapore company',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Combine official ACRA public-entity matches with current SingStat business-formation context.',
       inputSchema: z.object({
@@ -212,6 +217,7 @@ export function createSingaporeServer(options: SingaporeServerOptions = {}): Mcp
     'singapore_property_area_brief',
     {
       title: 'Research a Singapore property area',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Combine HDB or URA public transaction evidence with optional OneMap address context.',
       inputSchema: z.object({
@@ -272,6 +278,7 @@ export function createSingaporeServer(options: SingaporeServerOptions = {}): Mcp
     'singapore_market_context',
     {
       title: 'Get Singapore market context',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Retrieve bounded official observations for GDP, CPI, retail sales, employment, income and exchange rates in one call.',
       inputSchema: z.object({
@@ -326,6 +333,7 @@ export function createSingaporeServer(options: SingaporeServerOptions = {}): Mcp
     SINGAPORE_PROFILE_DISCOVERY_TOOL,
     {
       title: 'Discover Singapore MCP tool profiles',
+      annotations: LOCAL_READ_ONLY,
       description:
         'List the stable server-side tool profiles, their prefix contracts and exact tool counts. Optionally return the tool names for one profile.',
       inputSchema: z.object({

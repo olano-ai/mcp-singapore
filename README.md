@@ -832,7 +832,11 @@ comparison sites or label third-party quote data as official Singapore data. Use
 
 ## Safety and engineering
 
-The servers are read-only. Zod validates inputs; upstream origins and paths are fixed in code;
+Every tool advertises `readOnlyHint: true` and `destructiveHint: false` in MCP `tools/list`.
+`openWorldHint` is true for tools that can query external APIs and false for local operations
+such as charts, calculations and bundled rail lookups. These hints describe behavior, not permissions.
+
+Zod validates inputs; upstream origins and paths are fixed in code;
 requests use timeouts, bounded response sizes, retries, rate spacing, and caching; and tools return
 explicit errors for missing credentials. Derived tools disclose assumptions and do not turn area,
 company, crime, property, or finance data into unsupported personal conclusions.

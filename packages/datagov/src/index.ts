@@ -1,5 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import { JsonHttpClient, getOptionalEnv, jsonResult, packageVersion } from '@olano/mcp-core';
+import {
+  JsonHttpClient,
+  getOptionalEnv,
+  jsonResult,
+  packageVersion,
+  REMOTE_READ_ONLY,
+} from '@olano/mcp-core';
 import * as z from 'zod/v4';
 
 const DATASET_BASE_URL = 'https://api-production.data.gov.sg/v2/public/api/';
@@ -43,6 +49,7 @@ export function registerDataGovTools(server: McpServer): void {
     'datagov_list_datasets',
     {
       title: 'List data.gov.sg datasets',
+      annotations: REMOTE_READ_ONLY,
       description:
         'List datasets published on data.gov.sg. Use pagination to keep responses small.',
       inputSchema: z.object({
@@ -56,6 +63,7 @@ export function registerDataGovTools(server: McpServer): void {
     'datagov_get_dataset_metadata',
     {
       title: 'Get data.gov.sg dataset metadata',
+      annotations: REMOTE_READ_ONLY,
       description: 'Retrieve metadata for a data.gov.sg dataset ID such as d_abc123.',
       inputSchema: z.object({ datasetId: z.string().regex(/^d_[A-Za-z0-9]+$/) }),
     },
@@ -66,6 +74,7 @@ export function registerDataGovTools(server: McpServer): void {
     'datagov_list_dataset_rows',
     {
       title: 'List rows from a data.gov.sg dataset',
+      annotations: REMOTE_READ_ONLY,
       description: 'Read a paginated set of rows from a data.gov.sg dataset.',
       inputSchema: z.object({
         datasetId: z.string().regex(/^d_[A-Za-z0-9]+$/),
@@ -81,6 +90,7 @@ export function registerDataGovTools(server: McpServer): void {
     'datagov_get_realtime',
     {
       title: 'Get a data.gov.sg real-time feed',
+      annotations: REMOTE_READ_ONLY,
       description: 'Retrieve a supported Singapore weather or air-quality real-time feed.',
       inputSchema: z.object({
         api: realtimeApi,

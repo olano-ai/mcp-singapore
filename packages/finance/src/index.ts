@@ -4,6 +4,8 @@ import {
   getOptionalEnv,
   JsonHttpClient,
   jsonResult,
+  LOCAL_READ_ONLY,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 
@@ -162,6 +164,7 @@ export function registerSingaporeFinanceTools(server: McpServer): void {
     'finance_mortgage_rates_latest',
     {
       title: 'Get latest official Singapore mortgage-rate context',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Retrieve latest SORA and bank interest-rate series from a free official data.gov.sg API dataset. These are reference rates, not lender offers.',
       inputSchema: z.object({
@@ -175,6 +178,7 @@ export function registerSingaporeFinanceTools(server: McpServer): void {
     'finance_mortgage_rates_history',
     {
       title: 'Get official Singapore mortgage-rate history',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Retrieve bounded SORA and bank interest-rate history from a free official data.gov.sg API dataset.',
       inputSchema: z.object({
@@ -189,6 +193,7 @@ export function registerSingaporeFinanceTools(server: McpServer): void {
     'finance_mortgage_payment',
     {
       title: 'Calculate an illustrative mortgage payment',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Calculate principal and interest using a transparent amortisation formula and a user-supplied rate. Pair with finance_mortgage_rates_latest for official reference-rate context.',
       inputSchema: mortgageSchema,
@@ -205,6 +210,7 @@ export function registerSingaporeFinanceTools(server: McpServer): void {
     'finance_mortgage_stress_test',
     {
       title: 'Stress-test a mortgage',
+      annotations: LOCAL_READ_ONLY,
       description: 'Compare monthly payments across user-supplied illustrative interest rates.',
       inputSchema: z.object({
         principal: z.number().positive().max(100_000_000),
@@ -224,6 +230,7 @@ export function registerSingaporeFinanceTools(server: McpServer): void {
     'finance_mortgage_affordability',
     {
       title: 'Estimate Singapore mortgage repayment headroom',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Apply user-configurable MSR and TDSR assumptions. This is not an eligibility, approval, or regulatory determination.',
       inputSchema: z.object({
@@ -272,6 +279,7 @@ export function registerSingaporeFinanceTools(server: McpServer): void {
     'finance_singapore_data_availability',
     {
       title: 'Check Singapore finance data availability',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Explain exactly which finance data Olano can access through stable free APIs and which categories require official or licensed sources.',
       inputSchema: z.object({}),

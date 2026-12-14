@@ -5,6 +5,8 @@ import {
   getOptionalEnv,
   jsonResult,
   packageVersion,
+  LOCAL_READ_ONLY,
+  REMOTE_READ_ONLY,
 } from '@olano/mcp-core';
 import * as z from 'zod/v4';
 import { EXIT_ROWS, HISTORICAL_STATION_COUNTS, LTA_LINE_ROWS, STATION_CODE_ROWS } from './data.js';
@@ -508,6 +510,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_source_metadata',
     {
       title: 'Describe Singapore rail data sources',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Return authoritative source URLs, coverage dates, derivation details, and limitations for this rail package.',
       inputSchema: z.object({}),
@@ -534,6 +537,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_network_summary',
     {
       title: 'Summarize the Singapore rail network snapshot',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Summarize named station locations, exits, systems, line membership, and source coverage in the bundled official snapshots.',
       inputSchema: z.object({}),
@@ -564,6 +568,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_list_stations',
     {
       title: 'List Singapore MRT and LRT stations',
+      annotations: LOCAL_READ_ONLY,
       description:
         'List station locations with official codes, lines, Chinese names, exit-derived coordinates, and snapshot status.',
       inputSchema: z.object({
@@ -594,6 +599,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_search_stations',
     {
       title: 'Search Singapore MRT and LRT stations',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Search by station name, station code, Chinese name, or line name, with exact matches ranked first.',
       inputSchema: z.object({
@@ -628,6 +634,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_get_station',
     {
       title: 'Get a Singapore rail station',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Get one station complex by exact English station name or station code, including every line and code at an interchange.',
       inputSchema: z.object({ identifier: stationIdentifier }),
@@ -655,6 +662,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_list_exits',
     {
       title: 'List Singapore MRT and LRT station exits',
+      annotations: LOCAL_READ_ONLY,
       description:
         'List official station-exit points, optionally filtered by station name/code and exit label.',
       inputSchema: z.object({
@@ -699,6 +707,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_get_station_connections',
     {
       title: 'Get published rail-code connections for a station',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Show line membership, interchange status, and previous/next published station codes for an exact station name or code. This is snapshot topology, not live routing.',
       inputSchema: z.object({ identifier: stationIdentifier }),
@@ -731,6 +740,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_get_station_exits',
     {
       title: 'Get all exits for a Singapore rail station',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Resolve an exact station name or code and return every official exit point for that station complex.',
       inputSchema: z.object({ identifier: stationIdentifier }),
@@ -767,6 +777,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_nearest_stations',
     {
       title: 'Find nearest Singapore rail stations',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Find station complexes by straight-line distance to their mean official exit location. This is not walking-route distance.',
       inputSchema: z.object({
@@ -804,6 +815,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_nearest_exits',
     {
       title: 'Find nearest Singapore rail station exits',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Find individual official MRT/LRT exit points by straight-line distance from Singapore coordinates.',
       inputSchema: z.object({
@@ -848,6 +860,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_nearest_stations_to_address',
     {
       title: 'Find nearest Singapore rail stations to an address',
+      annotations: REMOTE_READ_ONLY,
       description:
         'Resolve a Singapore address or postal code through OneMap, then find stations by straight-line distance to mean official exit locations. Requires ONEMAP_TOKEN.',
       inputSchema: z.object({
@@ -940,6 +953,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_list_lines',
     {
       title: 'List official Singapore train line codes',
+      annotations: LOCAL_READ_ONLY,
       description:
         'List the line-code and direction records in LTA’s February 2024 snapshot, enriched with station-code prefixes and current package counts.',
       inputSchema: z.object({ system: z.enum(['all', 'MRT', 'LRT']).default('all') }),
@@ -974,6 +988,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_list_stations_by_line',
     {
       title: 'List stations on a Singapore rail line',
+      annotations: LOCAL_READ_ONLY,
       description:
         'List stations using an official LTA line code, station-code prefix, or exact line name.',
       inputSchema: z.object({
@@ -1002,6 +1017,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_list_interchanges',
     {
       title: 'List Singapore rail interchanges',
+      annotations: LOCAL_READ_ONLY,
       description:
         'List station complexes associated with more than one official line code in the January 2025 code snapshot.',
       inputSchema: z.object({
@@ -1031,6 +1047,7 @@ export function registerRailTools(server: McpServer): void {
     'rail_historical_station_counts',
     {
       title: 'Get historical Singapore MRT and LRT station counts',
+      annotations: LOCAL_READ_ONLY,
       description:
         'Return LTA’s published historical station-count series. Coverage is 2004–2017 and excludes 2015–2016 records.',
       inputSchema: z.object({
