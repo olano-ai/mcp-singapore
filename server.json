@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.olano-ai/mcp-singapore",
   "title": "Singapore MCP by Olano",
-  "description": "Singapore public data, transport, rail, property, business, economy, weather, and analytics.",
+  "description": "Singapore public data. No API key needed to start. Some OneMap and LTA tools require credentials.",
   "websiteUrl": "https://olano.ai",
   "repository": {
     "url": "https://github.com/olano-ai/mcp-singapore",
