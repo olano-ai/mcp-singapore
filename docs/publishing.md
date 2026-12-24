@@ -51,6 +51,12 @@ After npm accepts the aggregate package, the workflow verifies the SHA-256 of a 
 `mcp-publisher` binary, authenticates to the official MCP Registry with GitHub OIDC, and publishes
 `server.json`. A safe rerun checks the exact registry version first and skips it when present.
 
+The registry validates the release against npm, and npm can take a while to show a version it has
+just accepted. The registry step therefore retries for up to ten minutes, backing off from 10 to 60
+seconds between attempts, and logs in again before each attempt because a registry login lasts five
+minutes. If it still fails, npm has already been published: re-run the failed publish job from the
+release run, and it skips the npm versions that exist and publishes only the registry entry.
+
 For v0.3.0 this includes the core provider packages, catalog, analytics,
 insights, rail, the optional finance adapter when retained, the aggregate
 `@olano/mcp-singapore` server, and `@olano/sg-cli`. The publisher discovers
