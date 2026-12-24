@@ -27,7 +27,7 @@ olano.sg.
    paste this on the empty line:
 
    ```markdown
-   - [olano-ai/mcp-singapore](https://github.com/olano-ai/mcp-singapore) 📇 ☁️ - 291 tools for Singapore open data: mobility, property, business, economy, civic services, and finance. Powered by data.gov.sg, OneMap, LTA DataMall, and SingStat. All API keys optional. Install: `npx -y @olano/mcp-singapore`.
+   - [olano-ai/mcp-singapore](https://github.com/olano-ai/mcp-singapore) 📇 ☁️ - 295 tools for Singapore open data: mobility, property, business, economy, civic services, and finance. Powered by data.gov.sg, OneMap, LTA DataMall, and SingStat. All API keys optional. Install: `npx -y @olano/mcp-singapore`.
    ```
 
    The line above it should be `mbrummerstedt/powerbi-analyst-mcp`; the line below it,

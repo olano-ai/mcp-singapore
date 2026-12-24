@@ -12,7 +12,7 @@
     "publisher": "Olano",
     "website": "https://olano.ai",
     "support": "https://github.com/olano-ai/mcp-singapore/issues",
-    "toolCount": 291,
+    "toolCount": 295,
     "promptCount": 5,
     "resourceCount": 3,
     "profiles": ["all", "mobility", "property", "business", "economy", "civic", "finance"]

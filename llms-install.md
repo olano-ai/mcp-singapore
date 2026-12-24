@@ -50,7 +50,7 @@ Missing keys reduce coverage; they never make the server fail to start.
 
 ## 4. Optional: a smaller tool set
 
-The full server registers 291 read-only tools. To send fewer tool definitions to the model, append
+The full server registers 295 read-only tools. To send fewer tool definitions to the model, append
 a profile to `args`, for example `["-y", "@olano/mcp-singapore", "--profile", "property"]`.
 Profiles: `all`, `mobility`, `property`, `business`, `economy`, `civic`, `finance`.
 

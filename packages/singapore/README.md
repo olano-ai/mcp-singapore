@@ -78,6 +78,9 @@ the listener beyond a local or trusted network.
 - weather forecasts, temperature, rainfall, and PSI;
 - curated ACRA, HDB, URA, MOE, ECDA, economy, labour, population, health, energy, crime, hawker, and
   tourism datasets;
+- 65 more curated datasets read by key through `singapore_catalog_search`: HDB and private rentals,
+  price and rental indices, public transport fares, port throughput, CPF, tax, GeBIZ awards, public
+  holidays, graduate employment, health workforce, patents, parks, and public facilities;
 - SingStat business, household, wages, population, family, labour, and trade tables;
 - offline-first MRT/LRT station, line, code, exit, interchange, and proximity queries;
 - official SORA/bank reference-rate history and educational mortgage calculations;

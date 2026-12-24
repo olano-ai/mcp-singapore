@@ -60,7 +60,7 @@ point the reviewer at.
 - **Category:** Productivity
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore
 - **Short description:** The complete Singapore public-data MCP suite with eight focused Agent
-  Skills and 291 read-only tools.
+  Skills and 295 read-only tools.
 - **Long description:** Research Singapore across public government data in one plugin. Covers
   HDB and private property, MRT/LRT and bus mobility, ACRA company records, national economic
   indicators, weather and civic services, and official mortgage reference rates. Bundles eight
@@ -75,7 +75,7 @@ point the reviewer at.
 - **Category:** Data & Analytics
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore-property
 - **Short description:** Singapore HDB resale, private-property, neighbourhood, and mortgage
-  research — 63 tools and 2 Agent Skills.
+  research — 67 tools and 2 Agent Skills.
 - **Long description:** Query HDB resale transactions with real quartiles and medians, bound
   private-property evidence by project or district, add OneMap location and amenity context, and
   run transparent local mortgage calculations against official reference rates.
@@ -85,7 +85,7 @@ point the reviewer at.
 - **Name:** `olano-singapore-mobility`
 - **Category:** Productivity
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore-mobility
-- **Short description:** Singapore MRT, LRT, bus, road, parking, taxi, and COE research — 50 tools
+- **Short description:** Singapore MRT, LRT, bus, road, parking, taxi, and COE research — 54 tools
   and 1 Agent Skill.
 - **Long description:** Search station complexes, lines, codes, exits, and interchanges; find the
   nearest station to an address; read live bus arrivals, road traffic, carpark availability, and
@@ -96,7 +96,7 @@ point the reviewer at.
 - **Name:** `olano-singapore-business`
 - **Category:** Data & Analytics
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore-business
-- **Short description:** Singapore company, UEN, sector, retail, tourism, and trade research — 58
+- **Short description:** Singapore company, UEN, sector, retail, tourism, and trade research — 62
   tools and 1 Agent Skill.
 - **Long description:** Search public ACRA entity records across 27 shards, resolve a UEN with
   explicit match uncertainty, compare monthly business formations and cessations by SSIC sector,
@@ -108,7 +108,7 @@ point the reviewer at.
 - **Category:** Data & Analytics
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore-economy
 - **Short description:** Singapore GDP, prices, employment, income, population, and trade analysis
-  — 87 tools and 1 Agent Skill.
+  — 91 tools and 1 Agent Skill.
 - **Long description:** Pull official SingStat series, align them by period, and produce
   transparent statistics, comparisons, correlations, and text sparklines. Period alignment and
   source dates are stated explicitly so results stay auditable.
@@ -119,7 +119,7 @@ point the reviewer at.
 - **Category:** Productivity
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore-civic
 - **Short description:** Singapore weather, air quality, health, education, childcare, and safety
-  research — 73 tools and 1 Agent Skill.
+  research — 77 tools and 1 Agent Skill.
 - **Long description:** Read forecasts, temperature, rainfall, and PSI; follow dengue and disease
   reporting; and look up education, childcare, population, and public-service datasets published
   by Singapore agencies.
@@ -130,7 +130,7 @@ point the reviewer at.
 - **Category:** Data & Analytics
 - **Source:** https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore-finance
 - **Short description:** Singapore official rates, mortgage scenarios, FX, income, and inflation —
-  55 tools and 1 Agent Skill.
+  59 tools and 1 Agent Skill.
 - **Long description:** Read official mortgage reference-rate history, run local mortgage
   scenarios with the arithmetic shown rather than hidden, and set results against official
   exchange-rate, income, and inflation series.
