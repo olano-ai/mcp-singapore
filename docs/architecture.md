@@ -75,6 +75,16 @@ Tool names are stable, explicit, and namespaced by provider or domain. Low-level
 bounded official rows. Higher-level tools calculate statistics or combine sources while returning
 their assumptions. Derived results never replace the source observations.
 
+Curated data.gov.sg datasets are exposed in one of two ways. A dedicated dataset registers
+`<prefix>_search`, `<prefix>_metadata`, `<prefix>_profile`, and `<prefix>_freshness`. A shared
+dataset (`tools: 'shared'` in the catalog specs) registers nothing of its own and is read through
+`singapore_catalog_search`, `singapore_catalog_metadata`, `singapore_catalog_profile`, and
+`singapore_catalog_freshness`, which take the dataset prefix as an argument and accept every curated
+dataset. New datasets are added as shared by default: a dedicated dataset costs four tool
+definitions in the complete suite and in each matching profile, and every focused profile is kept
+below 100 tools. The shared tools use the `singapore_catalog_` prefix, so they are part of every
+profile.
+
 ### Prompts
 
 The aggregate registers prompt templates for general Singapore research, neighbourhoods, companies,

@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import {
   ApiError,
   assertSuccessfulEnvelope,
+  errorResult,
   getOptionalEnv,
   JsonHttpClient,
   jsonResult,
@@ -207,35 +208,101 @@ export function freshness(metadata: unknown, sampleRows: Row[]): Record<string, 
   };
 }
 
-function registerDataset(server: McpServer, spec: DatasetSpec): void {
-  const datastore = datastoreClient();
-  const metadata = metadataClient();
-  const source = `data.gov.sg dataset ${spec.datasetId} (${spec.agency})`;
+type SortOrder = 'asc' | 'desc';
 
-  const loadRows = async (
-    query: string | undefined,
-    limit: number,
-    offset: number,
-    filters?: Record<string, string>,
-    sort?: string,
-  ): Promise<unknown> => {
+interface SortKey {
+  field: string;
+  order: SortOrder;
+}
+
+interface RowRequest {
+  /** Full-text search across the dataset. Not every data.gov.sg dataset has a full-text index. */
+  query?: string | undefined;
+  /** Field name to text that the field must contain. */
+  contains?: Record<string, string> | undefined;
+  /** Field name to the exact value the field must equal. */
+  filters?: Record<string, string> | undefined;
+  sort?: SortKey[] | undefined;
+  limit: number;
+  offset: number;
+}
+
+interface DatasetAccess {
+  spec: DatasetSpec;
+  source: string;
+  loadRows(request: RowRequest): Promise<unknown>;
+  metadata(): Promise<unknown>;
+  profile(sampleSize: number): Promise<Record<string, unknown>>;
+  freshness(): Promise<Record<string, unknown>>;
+}
+
+function hasEntries(value: Record<string, string> | undefined): value is Record<string, string> {
+  return !!value && Object.keys(value).length > 0;
+}
+
+function cellText(row: Row, field: string): string {
+  const value = row[field];
+  if (value === null || value === undefined) return '';
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+}
+
+function compareCells(left: string, right: string): number {
+  const leftNumber = Number(left);
+  const rightNumber = Number(right);
+  if (left !== '' && right !== '' && Number.isFinite(leftNumber) && Number.isFinite(rightNumber))
+    return leftNumber - rightNumber;
+  return left.localeCompare(right);
+}
+
+/**
+ * Apply a row request to rows held in memory. GeoJSON datasets have no datastore, so the whole
+ * file is downloaded and the same search, filter and sort semantics are reproduced here.
+ */
+export function selectRows(rows: Row[], request: Omit<RowRequest, 'limit' | 'offset'>): Row[] {
+  let selected = rows;
+  const query = request.query?.trim().toLowerCase();
+  if (query) selected = selected.filter((row) => JSON.stringify(row).toLowerCase().includes(query));
+  for (const [field, text] of Object.entries(request.contains ?? {})) {
+    const needle = text.toLowerCase();
+    selected = selected.filter((row) => cellText(row, field).toLowerCase().includes(needle));
+  }
+  for (const [field, value] of Object.entries(request.filters ?? {})) {
+    selected = selected.filter((row) => cellText(row, field) === value);
+  }
+  const sort = request.sort ?? [];
+  if (!sort.length) return selected;
+  return [...selected].sort((left, right) => {
+    for (const { field, order } of sort) {
+      const difference = compareCells(cellText(left, field), cellText(right, field));
+      if (difference !== 0) return order === 'asc' ? difference : -difference;
+    }
+    return 0;
+  });
+}
+
+function createDatasetAccess(
+  spec: DatasetSpec,
+  datastore: JsonHttpClient,
+  metadata: JsonHttpClient,
+): DatasetAccess {
+  const loadRows = async (request: RowRequest): Promise<unknown> => {
+    const { query, contains, filters, sort, limit, offset } = request;
     if (spec.format !== 'geojson') {
       return datastore.get('datastore_search', {
         resource_id: spec.datasetId,
-        q: query,
-        filters: filters && Object.keys(filters).length ? JSON.stringify(filters) : undefined,
-        sort,
+        // data.gov.sg accepts either a full-text string or a JSON object of per-field terms.
+        q: hasEntries(contains) ? JSON.stringify(contains) : query,
+        filters: hasEntries(filters) ? JSON.stringify(filters) : undefined,
+        sort: sort?.length
+          ? sort.map(({ field, order }) => `${field} ${order}`).join(',')
+          : undefined,
         limit,
         offset,
       });
     }
 
     const payload = await downloadJsonDataset(spec.datasetId);
-    const allRows = rowsFrom(payload);
-    const normalizedQuery = query?.trim().toLowerCase();
-    const matchingRows = normalizedQuery
-      ? allRows.filter((row) => JSON.stringify(row).toLowerCase().includes(normalizedQuery))
-      : allRows;
+    const matchingRows = selectRows(rowsFrom(payload), { query, contains, filters, sort });
     return {
       success: true,
       result: {
@@ -249,6 +316,29 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
       retrieval: 'data.gov.sg poll-download',
     };
   };
+  const loadMetadata = (): Promise<unknown> => metadata.get(`datasets/${spec.datasetId}/metadata`);
+
+  return {
+    spec,
+    source: `data.gov.sg dataset ${spec.datasetId} (${spec.agency})`,
+    loadRows,
+    metadata: loadMetadata,
+    profile: async (sampleSize) => {
+      const payload = await loadRows({ limit: sampleSize, offset: 0 });
+      return { dataset: spec, ...numericProfile(rowsFrom(payload)) };
+    },
+    freshness: async () => {
+      const [meta, payload] = await Promise.all([
+        loadMetadata(),
+        loadRows({ limit: 10, offset: 0 }),
+      ]);
+      return { dataset: spec, freshness: freshness(meta, rowsFrom(payload)), metadata: meta };
+    },
+  };
+}
+
+function registerDataset(server: McpServer, access: DatasetAccess): void {
+  const { spec, source } = access;
 
   server.registerTool(
     `${spec.prefix}_metadata`,
@@ -258,7 +348,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
       description: `Get official metadata and schema for ${spec.title}. Source: ${source}.`,
       inputSchema: z.object({}),
     },
-    async () => jsonResult(await metadata.get(`datasets/${spec.datasetId}/metadata`)),
+    async () => jsonResult(await access.metadata()),
   );
 
   if (spec.prefix === 'hdb_resale') {
@@ -312,7 +402,16 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
         if (block) filters.block = block.toUpperCase();
         if (flatModel) filters.flat_model = flatModel;
         return jsonResult(
-          await loadRows(query, limit, offset, filters, `month ${sortOrder},_id ${sortOrder}`),
+          await access.loadRows({
+            query,
+            filters,
+            sort: [
+              { field: 'month', order: sortOrder },
+              { field: '_id', order: sortOrder },
+            ],
+            limit,
+            offset,
+          }),
         );
       },
     );
@@ -329,7 +428,8 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
           offset: z.number().int().min(0).default(0),
         }),
       },
-      async ({ query, limit, offset }) => jsonResult(await loadRows(query, limit, offset)),
+      async ({ query, limit, offset }) =>
+        jsonResult(await access.loadRows({ query, limit, offset })),
     );
   }
 
@@ -341,10 +441,7 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
       description: `Profile fields and numeric ranges from a bounded sample of ${spec.title}.`,
       inputSchema: z.object({ sampleSize: z.number().int().min(10).max(100).default(100) }),
     },
-    async ({ sampleSize }) => {
-      const payload = await loadRows(undefined, sampleSize, 0);
-      return jsonResult({ dataset: spec, ...numericProfile(rowsFrom(payload)) });
-    },
+    async ({ sampleSize }) => jsonResult(await access.profile(sampleSize)),
   );
 
   server.registerTool(
@@ -355,17 +452,142 @@ function registerDataset(server: McpServer, spec: DatasetSpec): void {
       description: `Inspect official metadata and sample dates to flag stale or frozen data.`,
       inputSchema: z.object({}),
     },
-    async () => {
-      const [meta, payload] = await Promise.all([
-        metadata.get(`datasets/${spec.datasetId}/metadata`),
-        loadRows(undefined, 10, 0),
-      ]);
+    async () => jsonResult(await access.freshness()),
+  );
+}
+
+/** Turn a data.gov.sg request-validation failure into guidance the caller can act on. */
+function datastoreGuidance(error: unknown, spec: DatasetSpec): string | undefined {
+  if (!(error instanceof ApiError) || (error.status !== 400 && error.status !== 409)) {
+    return undefined;
+  }
+  if (error.message.includes('Full text search is not available')) {
+    return `${spec.title} (${spec.prefix}) has no full-text index on data.gov.sg. Replace "query" with "contains", naming the field to search, for example {"contains": {"<field>": "<text>"}}. Call singapore_catalog_profile for the field names.`;
+  }
+  if (error.message.includes('Validation Error')) {
+    return `data.gov.sg rejected the request for ${spec.title} (${spec.prefix}): ${error.message} Field names are case-sensitive; call singapore_catalog_profile to list them.`;
+  }
+  return undefined;
+}
+
+function registerSharedDatasetTools(
+  server: McpServer,
+  accessByPrefix: ReadonlyMap<string, DatasetAccess>,
+): void {
+  const keys = [...accessByPrefix.keys()];
+  const dataset = z
+    .enum(keys as [string, ...string[]])
+    .describe(
+      'Curated dataset key: the prefix returned by singapore_catalog_list, for example hdb_rental, ptc_fares_rail or public_holidays.',
+    );
+  const fieldName = z.string().regex(/^[A-Za-z0-9_]{1,64}$/);
+  const fieldTerms = z
+    .record(fieldName, z.string().trim().min(1).max(200))
+    .refine((value) => Object.keys(value).length <= 8, 'Use at most 8 fields.');
+  const accessFor = (key: string): DatasetAccess => accessByPrefix.get(key)!;
+
+  server.registerTool(
+    'singapore_catalog_search',
+    {
+      title: 'Search any curated Singapore dataset',
+      annotations: REMOTE_READ_ONLY,
+      description:
+        'Search, filter, sort and page through any curated data.gov.sg dataset by its catalogue key. This is the only row reader for curated datasets without dedicated tools, such as HDB rentals, public transport fares, CPF, port throughput, GeBIZ awards, public holidays, parks and pharmacies. Call singapore_catalog_list for the keys and singapore_catalog_profile for field names.',
+      inputSchema: z.object({
+        dataset,
+        query: z
+          .string()
+          .trim()
+          .max(200)
+          .optional()
+          .describe(
+            'Full-text search across the dataset. Some datasets have no full-text index; use contains for those. Cannot be combined with contains.',
+          ),
+        contains: fieldTerms
+          .optional()
+          .describe(
+            'Partial, case-insensitive match within named fields, for example {"street_name": "BEDOK NTH"}.',
+          ),
+        filters: fieldTerms
+          .optional()
+          .describe(
+            'Exact, case-sensitive match on named fields, for example {"town": "BEDOK", "flat_type": "4-ROOM"}.',
+          ),
+        sortBy: fieldName
+          .optional()
+          .describe('Field to sort by, for example the period field to read the newest rows.'),
+        sortOrder: z.enum(['asc', 'desc']).default('desc'),
+        limit: z.number().int().min(1).max(100).default(25),
+        offset: z.number().int().min(0).default(0),
+      }),
+    },
+    async ({ dataset: key, query, contains, filters, sortBy, sortOrder, limit, offset }) => {
+      if (query && hasEntries(contains)) {
+        return errorResult('Use either "query" or "contains", not both.');
+      }
+      const access = accessFor(key);
+      try {
+        const payload = await access.loadRows({
+          query,
+          contains,
+          filters,
+          sort: sortBy ? [{ field: sortBy, order: sortOrder }] : undefined,
+          limit,
+          offset,
+        });
+        return jsonResult({ dataset: access.spec, source: access.source, ...record(payload) });
+      } catch (error) {
+        const guidance = datastoreGuidance(error, access.spec);
+        if (guidance) return errorResult(guidance);
+        throw error;
+      }
+    },
+  );
+
+  server.registerTool(
+    'singapore_catalog_metadata',
+    {
+      title: 'Get metadata for any curated Singapore dataset',
+      annotations: REMOTE_READ_ONLY,
+      description:
+        'Get official data.gov.sg metadata, coverage dates and schema for a curated dataset by its catalogue key.',
+      inputSchema: z.object({ dataset }),
+    },
+    async ({ dataset: key }) => {
+      const access = accessFor(key);
       return jsonResult({
-        dataset: spec,
-        freshness: freshness(meta, rowsFrom(payload)),
-        metadata: meta,
+        dataset: access.spec,
+        source: access.source,
+        ...record(await access.metadata()),
       });
     },
+  );
+
+  server.registerTool(
+    'singapore_catalog_profile',
+    {
+      title: 'Profile any curated Singapore dataset',
+      annotations: REMOTE_READ_ONLY,
+      description:
+        'List field names and numeric ranges from a bounded sample of a curated dataset. Use it to find the field names that singapore_catalog_search filters and sorts on.',
+      inputSchema: z.object({
+        dataset,
+        sampleSize: z.number().int().min(10).max(100).default(100),
+      }),
+    },
+    async ({ dataset: key, sampleSize }) => jsonResult(await accessFor(key).profile(sampleSize)),
+  );
+
+  server.registerTool(
+    'singapore_catalog_freshness',
+    {
+      title: 'Check freshness of any curated Singapore dataset',
+      annotations: REMOTE_READ_ONLY,
+      description:
+        'Inspect official metadata and sample dates for a curated dataset to flag stale or frozen data.',
+      inputSchema: z.object({ dataset }),
+    },
+    async ({ dataset: key }) => jsonResult(await accessFor(key).freshness()),
   );
 }
 
@@ -531,19 +753,45 @@ export function registerCatalogTools(server: McpServer): void {
     {
       title: 'List curated Singapore datasets',
       annotations: LOCAL_READ_ONLY,
-      description: 'List Olano curated data.gov.sg datasets and categories.',
-      inputSchema: z.object({ category: z.string().trim().max(50).optional() }),
+      description:
+        'List Olano curated data.gov.sg datasets and categories. Every dataset can be read with singapore_catalog_search using its prefix; datasets marked tools "shared" have no dedicated tools and are read only that way.',
+      inputSchema: z.object({
+        category: z.string().trim().max(50).optional(),
+        search: z
+          .string()
+          .trim()
+          .max(80)
+          .optional()
+          .describe('Keep datasets whose prefix, title or agency contains this text.'),
+      }),
     },
-    async ({ category }) =>
-      jsonResult({
-        datasets: category
-          ? datasetSpecs.filter((spec) => spec.category === category)
-          : datasetSpecs,
+    async ({ category, search }) => {
+      const needle = search?.toLowerCase();
+      return jsonResult({
+        datasets: datasetSpecs
+          .filter((spec) => !category || spec.category === category)
+          .filter(
+            (spec) =>
+              !needle ||
+              `${spec.prefix} ${spec.title} ${spec.agency}`.toLowerCase().includes(needle),
+          ),
+        categories: [...new Set(datasetSpecs.map((spec) => spec.category))].sort(),
+        usage:
+          'Pass a prefix as "dataset" to singapore_catalog_search, singapore_catalog_metadata, singapore_catalog_profile or singapore_catalog_freshness. Datasets without tools "shared" also have dedicated <prefix>_search, <prefix>_metadata, <prefix>_profile and <prefix>_freshness tools.',
         singstat_tables: singStatSpecs,
         acra_shards: acraShardIds.length,
-      }),
+      });
+    },
   );
-  for (const spec of datasetSpecs) registerDataset(server, spec);
+  const datastore = datastoreClient();
+  const metadata = metadataClient();
+  const accessByPrefix = new Map(
+    datasetSpecs.map((spec) => [spec.prefix, createDatasetAccess(spec, datastore, metadata)]),
+  );
+  for (const access of accessByPrefix.values()) {
+    if (access.spec.tools !== 'shared') registerDataset(server, access);
+  }
+  registerSharedDatasetTools(server, accessByPrefix);
   registerAcra(server);
   registerSingStat(server);
 }

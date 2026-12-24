@@ -49,6 +49,13 @@ describe('aggregate Singapore MCP server', () => {
     ]) {
       expect(byName.get(name)?.openWorldHint, name).toBe(true);
     }
+    // Shared catalogue datasets are read through singapore_catalog_*; they add no tools of
+    // their own, so the complete suite does not grow by four definitions per dataset.
+    expect(tools.length).toBeLessThan(300);
+    const toolNames = new Set(tools.map((tool) => tool.name));
+    for (const name of ['hdb_rental_search', 'ptc_fares_rail_search', 'public_holidays_search']) {
+      expect(toolNames.has(name), name).toBe(false);
+    }
     const ltaTools = tools.filter((tool) => tool.name.startsWith('lta_'));
     expect(ltaTools.length).toBe(6);
     for (const tool of ltaTools) {
@@ -61,6 +68,10 @@ describe('aggregate Singapore MCP server', () => {
         'lta_bus_arrivals',
         'weather_two_hour_forecast',
         'hdb_resale_search',
+        'singapore_catalog_search',
+        'singapore_catalog_metadata',
+        'singapore_catalog_profile',
+        'singapore_catalog_freshness',
         'acra_search_entities',
         'singstat_household_income_latest',
         'finance_mortgage_rates_latest',
@@ -104,6 +115,10 @@ describe('aggregate Singapore MCP server', () => {
       expect(names).toContain(included);
       expect(names).not.toContain(excluded);
       expect(names).toContain('singapore_tool_profiles');
+      // Every profile can reach every curated dataset through the shared catalogue tools.
+      expect(names).toEqual(
+        expect.arrayContaining(['singapore_catalog_list', 'singapore_catalog_search']),
+      );
       expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
       expect(names.every((name) => toolMatchesSingaporeProfile(name, profile))).toBe(true);
       expect(tools.length).toBeLessThan(100);

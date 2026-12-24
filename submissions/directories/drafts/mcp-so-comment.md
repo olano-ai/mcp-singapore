@@ -27,7 +27,7 @@ mobility, property, business, the economy, civic services, and finance.
 - License: MIT
 - Transport: stdio and Streamable HTTP
 
-291 read-only tools, 5 prompts, and 3 resources across seven selectable profiles (`all`,
+295 read-only tools, 5 prompts, and 3 resources across seven selectable profiles (`all`,
 `mobility`, `property`, `business`, `economy`, `civic`, `finance`). Data comes from data.gov.sg,
 OneMap, LTA DataMall, and SingStat. All API credentials are optional.
 

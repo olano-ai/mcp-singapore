@@ -37,6 +37,20 @@ const checks = [
       'latest-month Bedok 4-room rows, quartiles, and a complete MCP-bounded period selection',
   },
   {
+    name: 'singapore_catalog_search',
+    arguments: {
+      dataset: 'hdb_rental',
+      filters: { town: 'BEDOK' },
+      sortBy: 'rent_approval_date',
+      limit: 5,
+    },
+    assert: (value) =>
+      value?.dataset?.prefix === 'hdb_rental' &&
+      nonEmptyArray(value?.result?.records) &&
+      value.result.records.every((row) => row?.town === 'BEDOK'),
+    expectation: 'the newest Bedok HDB rental rows from a shared catalogue dataset',
+  },
+  {
     name: 'singstat_business_formations_monthly_latest',
     arguments: {},
     assert: (value) => nonEmptyArray(value?.rows),

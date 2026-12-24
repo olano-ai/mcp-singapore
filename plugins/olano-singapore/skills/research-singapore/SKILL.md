@@ -10,8 +10,8 @@ Use the Olano Singapore MCP tools to produce evidence-backed answers from author
 ## Workflow
 
 1. Define the place, entity, period, and comparison. Ask only when ambiguity materially changes the answer.
-2. Call `singapore_catalog_list` when tool selection is unclear, then route to the relevant namespace.
-3. Call matching `*_metadata` or `*_freshness` tools before relying on unfamiliar or time-sensitive datasets.
+2. Call `singapore_catalog_list` when tool selection is unclear, then route to the relevant namespace. Datasets it marks `tools: "shared"` (rentals, price indices, fares, CPF, port, procurement, public holidays, facilities) have no tools of their own: read them with `singapore_catalog_search` using the listed prefix as `dataset`, and find field names with `singapore_catalog_profile`.
+3. Call matching `*_metadata` or `*_freshness` tools, or `singapore_catalog_freshness` for a shared dataset, before relying on unfamiliar or time-sensitive datasets.
 4. Retrieve the smallest useful sample. Preserve fields and units.
 5. Use `analytics_*` only after aligning periods and units. Never turn correlation into causation.
 6. State the observation period, source agency, identifier, and limitations.

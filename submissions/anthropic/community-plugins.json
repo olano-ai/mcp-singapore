@@ -11,10 +11,10 @@
     {
       "name": "olano-singapore",
       "source": "https://github.com/olano-ai/mcp-singapore/tree/main/plugins/olano-singapore",
-      "description": "The complete Singapore public-data MCP suite with eight focused skills and 291 tools.",
+      "description": "The complete Singapore public-data MCP suite with eight focused skills and 295 tools.",
       "category": "Productivity",
       "profile": "all",
-      "toolCount": 291,
+      "toolCount": 295,
       "skillCount": 8,
       "status": "prepared"
     },
@@ -24,7 +24,7 @@
       "description": "Singapore HDB, private-property, neighbourhood, transport, amenity, and mortgage research.",
       "category": "Data & Analytics",
       "profile": "property",
-      "toolCount": 63,
+      "toolCount": 67,
       "skillCount": 2,
       "status": "prepared"
     },
@@ -34,7 +34,7 @@
       "description": "Singapore MRT, LRT, bus, road, parking, taxi, routing, and COE research.",
       "category": "Productivity",
       "profile": "mobility",
-      "toolCount": 50,
+      "toolCount": 54,
       "skillCount": 1,
       "status": "prepared"
     },
@@ -44,7 +44,7 @@
       "description": "Singapore company, UEN, formation, sector, retail, tourism, labour, and trade research.",
       "category": "Data & Analytics",
       "profile": "business",
-      "toolCount": 58,
+      "toolCount": 62,
       "skillCount": 1,
       "status": "prepared"
     },
@@ -54,7 +54,7 @@
       "description": "Singapore GDP, prices, employment, income, population, trade, retail, and tourism analysis.",
       "category": "Data & Analytics",
       "profile": "economy",
-      "toolCount": 87,
+      "toolCount": 91,
       "skillCount": 1,
       "status": "prepared"
     },
@@ -64,7 +64,7 @@
       "description": "Singapore weather, air quality, health, education, childcare, safety, and public-service research.",
       "category": "Productivity",
       "profile": "civic",
-      "toolCount": 73,
+      "toolCount": 77,
       "skillCount": 1,
       "status": "prepared"
     },
@@ -74,7 +74,7 @@
       "description": "Singapore official rates, mortgage scenarios, FX, income, inflation, and optional market context.",
       "category": "Data & Analytics",
       "profile": "finance",
-      "toolCount": 55,
+      "toolCount": 59,
       "skillCount": 1,
       "status": "prepared"
     }

@@ -14,7 +14,7 @@
 Ask Claude or Codex questions about Singapore property, MRT/LRT, buses, companies, weather, the
 economy, public services, and official financial reference data.
 
-**291 read-only tools · 8 Agent Skills · 7 plugins · stdio and Streamable HTTP**
+**295 read-only tools · 8 Agent Skills · 7 plugins · stdio and Streamable HTTP**
 
 > **Try it right now, without installing anything.** Message
 > [**@OlanoSGBot**](https://t.me/OlanoSGBot) on Telegram and ask a Singapore question in plain
@@ -145,6 +145,29 @@ download is not required. This operation is available in the aggregate server's 
 - “Compare like-for-like recorded-crime series without inferring neighbourhood or individual risk.”
 - “Find NEA hawker centres matching `Maxwell` and profile the published fields.”
 
+### Rentals, fares, CPF, procurement, and other shared catalogue datasets
+
+These datasets have no tools of their own. `singapore_catalog_list` returns their keys, and
+`singapore_catalog_search`, `singapore_catalog_metadata`, `singapore_catalog_profile`, and
+`singapore_catalog_freshness` read any of them by key. They are available in every tool profile.
+
+- “Show the newest HDB rental contracts for 4-room flats in Bedok and the median rent by quarter.”
+- “Compare the HDB resale price index with the private residential price and rental indices.”
+- “What is the MRT fare for a 12 km adult card trip under the current fare table?”
+- “List Singapore public holidays for next year.”
+- “Show CPF contribution rates by age group and the current Full Retirement Sum.”
+- “Show monthly container throughput and vessel calls at the port for the last two years.”
+- “Find GeBIZ tenders awarded by an agency and total the awarded amounts.”
+- “Show graduate employment rates and median starting salaries for a degree course.”
+- “Find retail pharmacies, community clubs, or parks whose name or address matches a place.”
+
+```bash
+npx -y @olano/sg-cli tool singapore_catalog_search \
+  '{"dataset":"hdb_rental","filters":{"town":"BEDOK","flat_type":"4-ROOM"},"sortBy":"rent_approval_date","limit":5}'
+```
+
+The full key list is in the [`@olano/mcp-catalog` README](packages/catalog/README.md).
+
 ### Mortgage reference rates
 
 - “Show the latest official SORA and published housing-loan reference-rate series.”
@@ -246,7 +269,7 @@ data. Composing a reply sends the relevant message content to a third-party lang
 which may process it outside Singapore. Read [Privacy](PRIVACY.md) before sending anything
 sensitive.
 
-For everyday use, for the complete 291-tool suite, and for the eight Agent Skills, install the
+For everyday use, for the complete 295-tool suite, and for the eight Agent Skills, install the
 server in your own AI client with [Quick start](#quick-start). That route runs on your own machine
 and sends nothing to Olano.
 
@@ -802,7 +825,8 @@ period, units, and freshness caveats wherever the upstream format allows it.
 
 - [data.gov.sg developer guide](https://guide.data.gov.sg/developer-guide/api-overview) — Singapore
   public datasets published by their named agencies, including ACRA, HDB, URA, MOE, ECDA, IRAS,
-  STB, EMA, SPF, MOH, and NEA datasets used by the curated catalog.
+  STB, EMA, SPF, MOH, NEA, MOM, CPF Board, CEA, BCA, SLA, PTC, LTA, MPA, MOF, IPOS, HSA, NParks,
+  PA, MSF, and MAS datasets used by the curated catalog.
 - [OneMap API documentation](https://www.onemap.gov.sg/apidocs/) — Singapore Land Authority address,
   geocoding, and routing services.
 - [LTA DataMall](https://datamall.lta.gov.sg/content/datamall/en.html) — Land Transport Authority

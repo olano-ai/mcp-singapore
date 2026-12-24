@@ -41,7 +41,7 @@ is verified.
 ## Line to add
 
 ```markdown
-- [olano-ai/mcp-singapore](https://github.com/olano-ai/mcp-singapore) 📇 ☁️ - 291 tools for Singapore open data: mobility, property, business, economy, civic services, and finance. Powered by data.gov.sg, OneMap, LTA DataMall, and SingStat. All API keys optional. Install: `npx -y @olano/mcp-singapore`.
+- [olano-ai/mcp-singapore](https://github.com/olano-ai/mcp-singapore) 📇 ☁️ - 295 tools for Singapore open data: mobility, property, business, economy, civic services, and finance. Powered by data.gov.sg, OneMap, LTA DataMall, and SingStat. All API keys optional. Install: `npx -y @olano/mcp-singapore`.
 ```
 
 ## Pull request title
@@ -60,7 +60,7 @@ open-data servers.
 - Official MCP Registry: `io.github.olano-ai/mcp-singapore@0.4.1`
 - License: MIT
 
-291 read-only tools, 5 prompts and 3 resources across seven selectable profiles, sourced from
+295 read-only tools, 5 prompts and 3 resources across seven selectable profiles, sourced from
 data.gov.sg, OneMap, LTA DataMall and SingStat. All API credentials are optional.
 
 Entry placed in alphabetical order within the category; links verified.

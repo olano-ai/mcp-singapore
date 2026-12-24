@@ -23,7 +23,7 @@ stable URL before filing. Do not submit without it.
 **Reason for addition:**
 
 Olano Singapore MCP gives Cline users grounded access to Singapore government data instead of
-guessed answers. It exposes 291 read-only tools, 5 prompts, and 3 resources over seven selectable
+guessed answers. It exposes 295 read-only tools, 5 prompts, and 3 resources over seven selectable
 profiles, sourced from data.gov.sg, OneMap, LTA DataMall, and SingStat.
 
 Typical uses: HDB resale statistics with real medians and quartiles, MRT/LRT station and route

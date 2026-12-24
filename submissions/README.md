@@ -49,13 +49,13 @@ These were measured against the built `0.3.0` server rather than copied from doc
 
 | Plugin                     | MCP profile | Tools | Bundled skills |
 | -------------------------- | ----------- | ----: | -------------: |
-| `olano-singapore`          | `all`       |   291 |              8 |
-| `olano-singapore-economy`  | `economy`   |    87 |              1 |
-| `olano-singapore-civic`    | `civic`     |    73 |              1 |
-| `olano-singapore-property` | `property`  |    63 |              2 |
-| `olano-singapore-business` | `business`  |    58 |              1 |
-| `olano-singapore-finance`  | `finance`   |    55 |              1 |
-| `olano-singapore-mobility` | `mobility`  |    50 |              1 |
+| `olano-singapore`          | `all`       |   295 |              8 |
+| `olano-singapore-economy`  | `economy`   |    91 |              1 |
+| `olano-singapore-civic`    | `civic`     |    77 |              1 |
+| `olano-singapore-property` | `property`  |    67 |              2 |
+| `olano-singapore-business` | `business`  |    62 |              1 |
+| `olano-singapore-finance`  | `finance`   |    59 |              1 |
+| `olano-singapore-mobility` | `mobility`  |    54 |              1 |
 
 Every profile also exposes 5 prompts and 3 resources. All seven plugins and the root marketplace
 pass `claude plugin validate`.
