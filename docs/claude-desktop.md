@@ -4,8 +4,8 @@ This page covers the **Chat** tab of the Claude Desktop app. For the **Code** ta
 terminal command, see [Claude Code plugins](claude-code.md), which also installs the eight packaged
 Agent Skills.
 
-For a step-by-step first install, see [Claude Desktop app](../README.md#claude-desktop-app) in the
-README. This page is the reference.
+For a step-by-step first install, see [Claude Desktop app](install.md#claude-desktop-app) in the
+install guide. This page is the reference.
 
 ## The bundle
 
@@ -45,7 +45,7 @@ missing-credential error.
 
 Credentials are declared `sensitive`, so Claude Desktop masks them and stores them in the operating
 system keychain rather than in a configuration file. Read
-[Credentials and caching](../README.md#credentials-and-caching) before setting a cache folder.
+[Credentials and caching](reference.md#credentials-and-caching) before setting a cache folder.
 
 The bundle always loads the complete `all` tool profile. Focused profiles are available through the
 [Claude Code plugins](claude-code.md) and the `--profile` flag on the npm package.
@@ -55,7 +55,7 @@ The bundle always loads the complete `all` tool profile. Focused profiles are av
 Claude Desktop still reads `claude_desktop_config.json`, and the npm package works there. That route
 requires Node.js 20 or newer on the user's `PATH`, because Claude Desktop's built-in runtime is only
 used for installed extensions. See Route C under
-[Claude Desktop app](../README.md#claude-desktop-app) in the README and
+[Claude Desktop app](install.md#claude-desktop-app) in the install guide and
 [`examples/claude-desktop.json`](../examples/claude-desktop.json).
 
 Prefer the bundle. The configuration file is the right choice only when pinning a profile, pointing

@@ -15,7 +15,7 @@ the limit are split unchanged into parts), and the release workflow rewrites it 
 ## Install
 
 This page is the reference. For a step-by-step first install, see
-[Claude Code](../README.md#claude-code) in the README.
+[Claude Code](install.md#claude-code) in the install guide.
 
 Inside Claude Code, add the GitHub marketplace once. This registers the catalogue and installs
 nothing:
