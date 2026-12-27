@@ -95,9 +95,17 @@ jobs:
           sudo install --mode 0755 /tmp/mcp-publisher /usr/local/bin/mcp-publisher
           mcp-publisher --help >/dev/null
 
+      # The registry checks the release against npm, and npm can take a while to show a version it
+      # has just accepted. v0.4.6 passed only on the last of five attempts, about 100 seconds in,
+      # after npm itself had already been published. The window is ten minutes now, the same
+      # scale the registry's own guidance uses for a missing package version. A registry login
+      # lasts five minutes, so every attempt logs in again instead of reusing the first token.
       - name: Publish official MCP Registry metadata
         env:
           MCP_REGISTRY_SERVER_PATH: io.github.olano-ai%2Fmcp-singapore
+          MCP_REGISTRY_RETRY_WINDOW_SECONDS: 600
+          MCP_REGISTRY_RETRY_STEP_SECONDS: 10
+          MCP_REGISTRY_RETRY_MAX_DELAY_SECONDS: 60
         run: |
           version="$(node -p "require('./package.json').version")"
           detail_url="https://registry.modelcontextprotocol.io/v0.1/servers/${MCP_REGISTRY_SERVER_PATH}/versions/${version}"
@@ -105,18 +113,28 @@ jobs:
             echo 'MCP Registry version already published; skipping.'
             exit 0
           fi
-          mcp-publisher login github-oidc
-          for attempt in 1 2 3 4 5; do
-            if mcp-publisher publish; then
+          deadline="$((SECONDS + MCP_REGISTRY_RETRY_WINDOW_SECONDS))"
+          attempt=1
+          while :; do
+            if mcp-publisher login github-oidc && mcp-publisher publish; then
               exit 0
             fi
             if curl --fail --silent "$detail_url" >/dev/null; then
               echo 'MCP Registry version is now available.'
               exit 0
             fi
-            sleep "$((attempt * 10))"
+            delay="$((attempt * MCP_REGISTRY_RETRY_STEP_SECONDS))"
+            if [ "$delay" -gt "$MCP_REGISTRY_RETRY_MAX_DELAY_SECONDS" ]; then
+              delay="$MCP_REGISTRY_RETRY_MAX_DELAY_SECONDS"
+            fi
+            if [ "$((SECONDS + delay))" -gt "$deadline" ]; then
+              break
+            fi
+            echo "MCP Registry publish attempt ${attempt} failed; retrying in ${delay} seconds."
+            sleep "$delay"
+            attempt="$((attempt + 1))"
           done
-          echo 'MCP Registry publish failed after five attempts.' >&2
+          echo "MCP Registry publish failed after ${attempt} attempts over ${SECONDS} seconds." >&2
           exit 1
 
   bundle:
