@@ -9,11 +9,12 @@
 **Ask Claude, Codex or any MCP client about homes, trains, companies, weather and the economy in Singapore.**
 
 [![CI](https://github.com/olano-ai/mcp-singapore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/olano-ai/mcp-singapore/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/%40olano%2Fmcp-singapore?color=ff5a26&labelColor=161614)](https://www.npmjs.com/package/@olano/mcp-singapore)
-[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-ff5a26?labelColor=161614)](https://nodejs.org/)
-[![License MIT](https://img.shields.io/badge/license-MIT-ff5a26?labelColor=161614)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/olano-ai/mcp-singapore?style=flat&color=ff5a26&labelColor=161614)](https://github.com/olano-ai/mcp-singapore/stargazers)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff5a26?labelColor=161614)](CONTRIBUTING.md)
+[![npm](https://img.shields.io/npm/v/%40olano%2Fmcp-singapore?color=2b6cb0&labelColor=161614)](https://www.npmjs.com/package/@olano/mcp-singapore)
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-2b6cb0?labelColor=161614)](https://nodejs.org/)
+[![License MIT](https://img.shields.io/badge/license-MIT-2b6cb0?labelColor=161614)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/olano-ai/mcp-singapore?style=flat&color=2b6cb0&labelColor=161614)](https://github.com/olano-ai/mcp-singapore/stargazers)
+[![Clones](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Folano-ai%2Folano%2Fstats%2Fmcp-singapore%2Fbadges%2Fclones.json&color=2b6cb0&labelColor=161614)](#clones)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2b6cb0?labelColor=161614)](CONTRIBUTING.md)
 
 [**Quick start**](#quick-start) · [**Demos**](#watch-the-demos) · [**Ask on Telegram**](#ask-on-telegram) · [**Example questions**](docs/example-questions.md) · [**Reference**](docs/reference.md) · [**Contribute**](#contributing)
 
@@ -151,6 +152,14 @@ Streamable HTTP, caching and data sources.
 - Government data stays subject to each agency's terms, including the
   [Singapore Open Data Licence](https://data.gov.sg/open-data-licence). Keep the
   [required attribution](docs/reference.md#official-upstream-sources-and-attribution).
+
+## Star history
+
+[![Star history chart](https://api.star-history.com/svg?repos=olano-ai/mcp-singapore&type=Date)](https://star-history.com/#olano-ai/mcp-singapore&Date)
+
+## Clones
+
+<img src="https://raw.githubusercontent.com/olano-ai/olano/stats/mcp-singapore/charts/traffic.svg" alt="Cumulative clones for olano-ai/mcp-singapore since the first recorded day">
 
 ## Contributing
 
